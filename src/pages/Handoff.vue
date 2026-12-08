@@ -5,6 +5,7 @@ import { meta, rowTime } from '../core/workspace'
 import { useWorkspace, workspace } from '../store'
 import ResultPanel from '../components/ResultPanel.vue'
 import SectionHead from '../components/SectionHead.vue'
+import ReadingHandoff from '../components/ReadingHandoff.vue'
 
 const app = useWorkspace()
 const selected = ref('')
@@ -21,7 +22,8 @@ function choose(id: string) {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[3]" hint="检查输入快照和演算结论，签发并导出交接凭证。" />
+    <SectionHead :title="meta.modules[3]" hint="检查读数有效性、演算结论与留痕，签发并导出交接凭证。" />
+    <ReadingHandoff :items="app.state.items" :ledger="app.state.ledger" />
     <div v-if="run" class="work-grid">
       <div class="result-stack">
         <section class="panel"><h2>演算历史</h2><div class="run-list">
@@ -35,7 +37,7 @@ function choose(id: string) {
           <label v-else class="field"><span>交接说明</span><textarea v-model="note" rows="3" :disabled="app.state.role !== 'reviewer'" /></label>
           <div class="actions action-row">
             <AppButton v-if="!signed" primary :disabled="app.state.role !== 'reviewer'" @click="error = workspace.sign(run.id, note)">{{ meta.handoff }}</AppButton>
-            <AppButton :disabled="!signed || app.state.role === 'reader'" @click="exportHandoff(run, signed)">导出凭证</AppButton>
+            <AppButton :disabled="!signed || app.state.role === 'reader'" @click="exportHandoff(run, signed, app.state.ledger)">导出凭证</AppButton>
           </div>
           <p v-if="error" class="feedback" role="alert">{{ error }}</p>
           <p v-if="!signed && app.state.role !== 'reviewer'">请切换到复核员签发。</p>
